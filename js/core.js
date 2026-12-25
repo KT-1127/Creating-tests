@@ -29,19 +29,21 @@
   }
 
   // 問題データ → 出題用の1問
-  function make(q, seed) {
+  function make(q, seed, form) {
     const r = rng(seed);
-    const m = Object.assign({}, q, q.g ? q.g(r) : {});
-    const it = { uid: uid(), id: q.id, seed, u: q.u, p: q.p, k: q.k, d: q.d, t: q.t, q: m.q, fig: m.fig || null, ex: m.ex || '', vary: !!q.g, pts: 2 };
+    let m = Object.assign({}, q, q.g ? q.g(r) : {});
+    if (form) m = reform(q, m, form);
+    const it = { uid: uid(), id: q.id, seed, u: q.u, p: q.p, k: q.k, d: m.d, t: m.t, q: m.q, fig: m.fig || null, ex: m.ex || '', vary: !!q.g, pts: 2 };
     if (m.nq) it.nq = m.nq; if (m.need) it.need = true;
-    if (q.t === 'choice') {
+    if (form) it.form = form;
+    if (m.t === 'choice') {
       if (m.fix) { it.fix = true; it.opts = KANA.slice(0, m.n).split(''); it.ans = m.ans; }
       else { const c = r.shuf(m.c); it.opts = c; it.ans = c.indexOf(m.c[0]); }
     } else {
       it.a = m.a; it.ok = m.ok || [];
       if (m.unit) it.unit = m.unit;
       if (m.c) it.c = m.c;
-      if (q.t === 'essay') { it.lines = m.lines || 3; it.rub = m.rub || ''; }
+      if (m.t === 'essay') { it.lines = m.lines || 3; it.rub = m.rub || ''; }
     }
     return it;
   }
@@ -59,27 +61,58 @@
   const figOf = it => it.hide && !it.need ? null : it.fig;
   const ansText = (it, ver) => { if (it.t === 'choice') return KANA[optsOf(it, ver).ans]; return it.a + (it.unit || ''); };
 
-  /* 自動で選ぶ。単元にかたよりが出ないように、選んだ数が少ない単元から1問ずつ取る */
+  /* 1つの問題を、ほかの形でも出せるようにする
+     pick：語句・計算を選択式に　write：用語を選ぶ問題を語句に　why：理由などを選ぶ問題を記述に */
+  const WHAT = /何というか選びなさい。$/, WHY = /(として|として、)?、?(最も適切なもの|正しいもの|適切なもの)?を選びなさい。$/;
+  function altForm(q) {
+    if ((q.t === 'word' || q.t === 'calc') && (q.g || q.c)) return 'pick';
+    if (q.t !== 'choice' || q.fix) return null;
+    if (q.why) return 'why';
+    return q.write || (q.write !== false && !q.g && WHAT.test(q.q)) ? 'write' : null;
+  }
+  const FORM_T = { pick: 'choice', write: 'word', why: 'essay' };
+  const levelOf = (q, form) => form === 'pick' ? Math.max(1, q.d - 1) : form === 'write' ? Math.min(3, q.d + 1) : form === 'why' ? 3 : q.d;
+  function reform(q, m, form) {
+    const o = Object.assign({}, m), both = f => { o.q = f(o.q); if (o.nq) o.nq = f(o.nq); };
+    o.t = FORM_T[form]; o.d = levelOf(q, form);
+    if (form === 'pick') both(x => /答えなさい。$/.test(x) && q.t === 'word' ? x.replace(/、?(漢字[0-9]字|カタカナ|アルファベット[0-9]文字)で答えなさい。$/, '選びなさい。').replace(/答えなさい。$/, '選びなさい。') : x + '答えは、次の中から選びなさい。');
+    if (form === 'write') { both(x => x.replace(/選びなさい。$/, '答えなさい。')); o.a = m.c[0]; }
+    if (form === 'why') { both(x => x.replace(WHY, 'を説明しなさい。')); o.a = '（例）' + m.c[0] + '。'; o.lines = 2; o.rub = '解答例と同じ内容か、ほかの正しい内容が書けていれば満点。一部だけのときは、半分の配点。'; }
+    return o;
+  }
+
+  /* 自動で選ぶ。単元にかたよりが出ないように、選んだ数が少ない単元から1問ずつ取る
+     essay は記述の数。やさしめ・むずかしめでは、同じ問題のほかの形も使う */
   function autoSelect(bank, o) {
-    const r = rng(o.seed == null ? newSeed() : o.seed), used = new Set(o.exclude || []);
-    const pool = bank.filter(q => o.units.includes(q.u) && o.types.includes(q.t) && (o.fig !== false || !q.need));
-    const W = { easy: [6, 3, 1], std: [3, 4, 2], hard: [1, 3, 5] }[o.level || 'std'];
-    const cnt = {}, out = []; let essays = 0;
-    const take = view => {
-      const c = pool.filter(q => !used.has(q.id) && (!view || q.k === view) && !(q.t === 'essay' && essays >= o.maxEssay));
+    const r = rng(o.seed == null ? newSeed() : o.seed), used = new Set(o.exclude || []), level = o.level || 'std';
+    const W = { easy: [10, 3, 0.4], std: [3, 4, 2], hard: [0.4, 3, 10] }[level], types = o.types.filter(t => t !== 'essay'), essay = Math.min(o.n, o.essay || 0);
+    const pool = [];
+    bank.forEach(q => {
+      if (!o.units.includes(q.u) || (o.fig === false && q.need)) return;
+      const alt = altForm(q), at = FORM_T[alt], own = q.t === 'essay' || types.includes(q.t);
+      if (own) pool.push({ q, t: q.t, w: W[q.d - 1] });
+      if (at === 'essay') pool.push({ q, form: alt, t: at, w: W[2] * 0.4 });
+      else if (alt && types.includes(at) && (!own || level === (alt === 'pick' ? 'easy' : 'hard'))) pool.push({ q, form: alt, t: at, w: W[levelOf(q, alt) - 1] });
+    });
+    const cnt = {}, out = [];
+    const take = (view, es) => {
+      const c = pool.filter(x => !used.has(x.q.id) && (x.t === 'essay') === !!es && (!view || x.q.k === view));
       if (!c.length) return false;
-      const min = Math.min(...c.map(q => cnt[q.u] || 0)), l = c.filter(q => (cnt[q.u] || 0) === min);
-      let x = r.next() * l.reduce((s, q) => s + W[q.d - 1], 0), q = l[l.length - 1];
-      for (const y of l) { x -= W[y.d - 1]; if (x < 0) { q = y; break; } }
-      used.add(q.id); cnt[q.u] = (cnt[q.u] || 0) + 1; if (q.t === 'essay') essays++; out.push(q); return true;
+      const min = Math.min(...c.map(x => cnt[x.q.u] || 0));
+      const l = c.map(x => [x, x.w * ((cnt[x.q.u] || 0) === min ? 1 : level === 'std' ? 0 : (cnt[x.q.u] || 0) === min + 1 ? 0.2 : 0)]).filter(x => x[1]);
+      let v = r.next() * l.reduce((s, x) => s + x[1], 0), p = l[l.length - 1][0];
+      for (const x of l) { v -= x[1]; if (v < 0) { p = x[0]; break; } }
+      used.add(p.q.id); cnt[p.q.u] = (cnt[p.q.u] || 0) + 1; out.push(p); return true;
     };
-    const think = Math.round(o.n * o.think / 100);
-    for (let i = 0; i < think; i++) if (!take('思')) break;
-    const gotThink = out.length;
+    const think = Math.round(o.n * o.think / 100), nThink = () => out.filter(x => x.q.k === '思').length;
+    while (out.length < essay) if (!take(null, true)) break;
+    const gotEssay = out.length;
+    while (nThink() < think && out.length < o.n) if (!take('思')) break;
+    const gotThink = nThink();
     while (out.length < o.n) if (!take('知')) break;
     while (out.length < o.n) if (!take()) break;
     const ord = ['choice', 'word', 'calc', 'essay']; out.sort((a, b) => ord.indexOf(a.t) - ord.indexOf(b.t)); // 記述は大問の最後
-    return { items: out.map(q => { const it = make(q, Math.floor(r.next() * 2 ** 31)); if (o.fig === false && it.fig) it.hide = true; return it; }), short: o.n - out.length, thinkShort: think - gotThink };
+    return { items: out.map(x => { const it = make(x.q, Math.floor(r.next() * 2 ** 31), x.form); if (o.fig === false && it.fig) it.hide = true; return it; }), short: o.n - out.length, thinkShort: Math.max(0, think - gotThink), essayShort: essay - gotEssay, pool: new Set(pool.filter(x => x.t !== 'essay').map(x => x.q.id)).size };
   }
 
   /* 配点を合計点に合わせる */
@@ -307,5 +340,5 @@ ${BUILD}`;
     rows.forEach((r, i) => { const s = scoreRow(t.items, r.m); L.push([i + 1, r.name].concat(f.map(x => mark(x.it, r.m[x.it.uid])), s.n ? [s.知, s.思, s.all] : ['', '', ''], s.done ? '採点済み' : s.n ? '途中' : '未採点')); });
     return '\ufeff' + L.map(r => r.map(c).join(',')).join('\r\n');
   }
-  g.TM = { KANA, TYPE, VIEW, esc, br, uid, newSeed, rng, make, optsOf, qText, figOf, ansText, autoSelect, setPoints, unitList, groups, totals, figHtml, questionHtml, answerHtml, docx, formData, gas, SERVER, mark, scoreRow, flat, csv };
+  g.TM = { KANA, TYPE, VIEW, esc, br, uid, newSeed, rng, make, optsOf, qText, figOf, ansText, autoSelect, altForm, setPoints, unitList, groups, totals, figHtml, questionHtml, answerHtml, docx, formData, gas, SERVER, mark, scoreRow, flat, csv };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,6 +1,6 @@
 /* 問題データと書き出しの点検。 node tools/check.js */
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
-['figures', 'units', 'questions', 'figures2', 'figures3', 'questions2', 'questions3', 'core'].forEach(f => require('../js/' + f + '.js'));
+['figures', 'units', 'questions', 'figures2', 'figures3', 'questions2', 'questions3', 'questions4', 'core'].forEach(f => require('../js/' + f + '.js'));
 const B = TM_QUESTIONS, ul = TM.unitList(); let n = 0;
 assert.equal(new Set(B.map(q => q.id)).size, B.length, 'id重複');
 for (const q of B) {
@@ -16,9 +16,20 @@ for (const q of B) {
     else { assert(it.a, q.id); if (it.t !== 'essay') { assert(it.c.length === 4 && new Set(it.c).size === 4, q.id + it.c); assert.equal(it.c[0], it.a + (it.unit || ''), q.id); } if (it.t === 'calc') assert(it.a.length < 7, q.id + it.a); }
   }
 }
+// ほかの形（選択式にする・書かせる）
+const alt = {}; for (const q of B) {
+  const f = TM.altForm(q); if (!f) continue; alt[f] = (alt[f] || 0) + 1;
+  for (let s = 1; s <= (q.g ? 60 : 2); s++) {
+    const a = TM.make(q, s), it = TM.make(q, s, f), w = [it.q, it.nq].filter(Boolean); n++;
+    assert(it.form === f && it.t === { pick: 'choice', write: 'word', why: 'essay' }[f] && it.d >= 1 && it.d <= 3, q.id);
+    if (f === 'pick') { assert(new Set(it.opts).size === 4 && it.opts[it.ans] === a.c[0], q.id); assert(w.every(x => /選びなさい。$/.test(x) && !/字で|カタカナで/.test(x)), q.id + it.q); }
+    if (f === 'write') { assert(it.a === a.opts[a.ans] && it.c.length === 4 && w.every(x => /答えなさい。$/.test(x)), q.id + it.q); assert(!(it.q + JSON.stringify(it.fig)).includes(it.a), q.id + ' 答えが見えている：' + it.a); }
+    if (f === 'why') assert(it.a.includes(a.opts[a.ans]) && it.rub && w.every(x => /[^、]を説明しなさい。$/.test(x)), q.id + it.q);
+  }
+}
 for (const u of Object.keys(ul)) assert(B.some(q => q.u === u), u + ' 問題がない');
 const units = [...new Set(B.map(q => q.u))];
-const mk = (o) => { const r = TM.autoSelect(B, Object.assign({ units, types: ['choice', 'word', 'calc', 'essay'], n: 30, think: 40, level: 'std', maxEssay: 3 }, o)); return r; };
+const mk = (o) => { const r = TM.autoSelect(B, Object.assign({ units, types: ['choice', 'word', 'calc', 'essay'], n: 30, think: 40, level: 'std', essay: 3 }, o)); return r; };
 for (let s = 1; s <= 300; s++) { const r = mk({ seed: s, n: 5 + s % 40 }); assert.equal(r.items.length, 5 + s % 40); assert.equal(new Set(r.items.map(i => i.id)).size, r.items.length); assert(r.items.filter(i => i.t === 'essay').length <= 3); for (const T of [50, 100]) { TM.setPoints(r.items, T); assert.equal(TM.totals(r.items).all, T); } }
 for (let s = 1; s < 60; s++) { const r = mk({ seed: s, fig: false }); assert(r.items.every(i => !TM.figOf(i))); }
 // Googleフォーム：フォームの代わりを用意して、作ったプログラムを実際に動かす
@@ -45,5 +56,5 @@ for (const v of 'AB') {
 // 採点
 const m = {}; r.items.forEach((i, k) => m[i.uid] = i.t === 'essay' ? 1 : k % 2 ? 'o' : 'x'); const sc = TM.scoreRow(r.items, m); assert(sc.done && sc.all === sc.知 + sc.思);
 assert(TM.csv(t, [{ name: '=1+1', m }]).includes("'=1+1"));
-console.log(`OK 問題${B.length}問、点検した出題パターン${n}通り`, Object.fromEntries(units.map(u => [u, B.filter(q => q.u === u).length])));
+console.log(`OK 問題${B.length}問、ほかの形${JSON.stringify(alt)}、点検した出題パターン${n}通り`, Object.fromEntries(units.map(u => [u, B.filter(q => q.u === u).length])));
 if (process.argv[2]) for (const k of 'qak') fs.writeFileSync(path.join(process.argv[2], `t_${k}.docx`), TM.docx(t, 'A', k, {}));

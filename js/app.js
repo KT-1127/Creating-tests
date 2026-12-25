@@ -29,7 +29,7 @@
 
   // ---------- 1 範囲と条件 ----------
   function vRange() {
-    const t = T(), c = t.cfg, cnt = {}; BANK.forEach(q => cnt[q.u] = (cnt[q.u] || 0) + 1);
+    const t = T(), c = t.cfg, cnt = {}, seed = TM.newSeed(); BANK.forEach(q => cnt[q.u] = (cnt[q.u] || 0) + 1);
     main.innerHTML = `<div class="two"><section class="card"><h2>出題する範囲</h2><p class="sub">出題したい内容を選んでください。編の名前を押すと、単元が開きます。全部で${BANK.length}問あります。</p>` +
       TM_UNITS.map(h => { const ls = h.ch.flatMap(x => x.list.map(l => l[0])), has = ls.reduce((s, u) => s + (cnt[u] || 0), 0); return `<details class="part"${ls.some(u => t.units.includes(u)) ? ' open' : ''}><summary>${h.name}<span class="sub">　${has}問</span></summary><p class="row" style="margin:8px 0 0"><button class="sm" data-all="${h.id}">「${h.name}」を全部選ぶ</button></p>` + h.ch.map(x => `<div class="chap row">${x.no}章　${x.name}${x.list.some(l => cnt[l[0]]) ? `<button class="sm" data-all="${h.id}-${x.no}">この章を全部選ぶ</button>` : ''}</div>` + x.list.map(l => cnt[l[0]] ? `<label class="un"><input type="checkbox" data-u="${l[0]}"${t.units.includes(l[0]) ? ' checked' : ''}><span>${l[1]}</span><span class="sub">${cnt[l[0]]}問</span></label>` : `<div class="un off"><span>${l[1]}</span><span class="sub">問題なし</span></div>`).join('')).join('') + '</details>'; }).join('') +
       `</section><section class="card"><h2>テストの条件</h2><div class="f">
@@ -39,43 +39,60 @@
       <label for="cN">問題の数</label><input type="number" id="cN" min="1" max="60" value="${esc(c.n)}">
       <label for="cK">思考・判断・表現の問題の割合</label><div><input type="range" id="cK" min="0" max="100" step="5" value="${c.think}"> <output id="cKo"></output></div>
       <label for="cL">むずかしさ</label><select id="cL"><option value="easy">やさしめ</option><option value="std">標準</option><option value="hard">むずかしめ</option></select>
-      <span>問題の形式</span><div class="row">${Object.keys(TYPE).map(k => `<label><input type="checkbox" data-ty="${k}"${c.types.includes(k) ? ' checked' : ''}> ${TYPE[k]}</label>`).join('')}</div>
+      <span>問題の形式</span><div class="row">${Object.keys(TYPE).filter(k => k !== 'essay').map(k => `<label><input type="checkbox" data-ty="${k}"${c.types.includes(k) ? ' checked' : ''}> ${TYPE[k]}</label>`).join('')}</div>
       <label for="cF">図</label><select id="cF"><option value="1">入れる</option><option value="">入れない</option></select>
-      <label for="cE">記述は最大</label><div><input type="number" id="cE" min="0" max="10" value="${esc(c.maxEssay)}"> 問</div></div>
-      <p id="info" class="sub"></p><button class="pri big" id="mk">この条件で問題を作る</button>
+      <label for="cE">記述の数</label><div><input type="number" id="cE" min="0" max="15" value="${c.types.includes('essay') ? esc(c.maxEssay) : 0}"> 問</div></div>
+      <div id="info" class="plan" aria-live="polite"></div><button class="pri big" id="mk">この条件で問題を作る</button>
       <p class="sub">用意された問題の中から、単元がかたよらないように選びます。生成AIは使っていません。選んだあと、差し替えや書き直しができます。</p></section></div>`;
     $('#cL').value = c.level; $('#cF').value = c.fig === false ? '' : '1';
     const num = (id, lo, hi, d) => { const v = Math.round(+$(id).value); return isFinite(v) && $(id).value !== '' ? Math.min(hi, Math.max(lo, v)) : d; };
+    // 「作る」を押したときと同じ選び方で先に選んでみて、内訳と、できない条件を見せる
+    const plan = () => TM.autoSelect(BANK, { units: t.units, types: c.types, n: c.n, think: c.think, level: c.level, essay: c.types.includes('essay') ? c.maxEssay : 0, fig: c.fig, seed });
+    const planHtml = p => {
+      if (!t.units.length) return '<p>左の一覧から、出題する単元を選んでください。</p>';
+      if (!p.items.length) return '<p class="warn">この条件に合う問題がありません。単元か、問題の形式を増やしてください。</p>';
+      const n = f => p.items.filter(f).length, all = p.items.length, th = n(i => i.k === '思'), es = n(i => i.t === 'essay'), d = [1, 2, 3].map(x => n(i => i.d === x)), want = c.n * c.think / 100, w = [];
+      if (p.short) w.push(`この範囲で作れるのは${all}問までです。${c.n}問にするには、単元か形式を増やしてください。`);
+      if (p.thinkShort) w.push(`思考・判断・表現は、${th}問までしか選べません。`);
+      else if (!p.short && th - want > 1) w.push(`思考・判断・表現が、決めた割合より多くなります（${Math.round(100 * th / all)}%）。${es > want ? '記述の数を減らすと、割合に近づきます。' : '知識・技能の問題が足りないためです。'}`);
+      if (p.essayShort) w.push(`記述は、この範囲では${es}問までです。`);
+      if (!p.short && c.level === 'hard' && d[2] < all * 0.3) w.push('この範囲は★★★の問題が少ないため、あまりむずかしくなりません。');
+      if (!p.short && c.level === 'easy' && d[0] < all * 0.3) w.push('この範囲は★の問題が少ないため、あまりやさしくなりません。');
+      if (!p.short && p.pool < c.n * 1.5) w.push('問題の数に余裕がないので、作り直しても同じ問題が多く出ます。');
+      return `<p><b>この条件で作ると、${all}問</b></p><ul><li>知識・技能${all - th}問、思考・判断・表現${th}問</li><li>★${d[0]}問、★★${d[1]}問、★★★${d[2]}問（★が多いほど、むずかしい）</li><li>記述は${es}問</li></ul>${w.map(x => `<p class="warn">${x}</p>`).join('')}`;
+    };
     const read = () => {
       t.units = $$('[data-u]').filter(x => x.checked).map(x => x.dataset.u); t.title = $('#cT').value.trim() || '技術科 テスト';
-      Object.assign(c, { minutes: num('#cM', 5, 100, 50), n: num('#cN', 1, 60, 25), think: +$('#cK').value, level: $('#cL').value, fig: !!$('#cF').value, maxEssay: num('#cE', 0, 10, 2), types: $$('[data-ty]').filter(x => x.checked).map(x => x.dataset.ty) });
+      Object.assign(c, { minutes: num('#cM', 5, 100, 50), n: num('#cN', 1, 60, 25), think: +$('#cK').value, level: $('#cL').value, fig: !!$('#cF').value, maxEssay: num('#cE', 0, 15, 2), types: $$('[data-ty]').filter(x => x.checked).map(x => x.dataset.ty) });
+      if (c.maxEssay) c.types.push('essay');
       c.total = Math.max(c.n, num('#cP', 5, 200, 100));
-      const pool = BANK.filter(q => t.units.includes(q.u) && c.types.includes(q.t) && (c.fig || !q.need));
-      $('#cKo').textContent = c.think + '%'; $('#mk').disabled = !pool.length;
-      $('#info').textContent = t.units.length ? `選んだ範囲に使える問題は${pool.length}問あります（知識・技能${pool.filter(q => q.k === '知').length}、思考・判断・表現${pool.filter(q => q.k === '思').length}）。` : '左の一覧から、出題する単元を選んでください。';
+      const p = plan();
+      $('#cKo').textContent = c.think + '%'; $('#mk').disabled = !p.items.length;
+      $('#info').innerHTML = planHtml(p);
       save();
     };
     main.oninput = main.onchange = read; read();
     $$('[data-all]').forEach(b => b.onclick = () => { const l = $$(`[data-u^="${b.dataset.all}-"]`), on = !l.every(x => x.checked); l.forEach(x => x.checked = on); read(); });
     $('#mk').onclick = () => {
       if (t.items.length && !confirm(graded() ? '採点の記録もふくめて、いまのテストを作り直します。よいですか？' : 'いまの問題を消して、作り直します。よいですか？')) return;
-      const r = TM.autoSelect(BANK, { units: t.units, types: c.types, n: c.n, think: c.think, level: c.level, maxEssay: c.maxEssay, fig: c.fig });
+      const r = plan();
       t.items = r.items; t.rows = []; TM.setPoints(t.items, c.total); save(); main.oninput = main.onchange = null; go('edit');
       if (r.short) toast(`条件に合う問題が足りず、${r.items.length}問になりました。単元や形式を増やすと、もっと選べます。`);
-      else if (r.thinkShort) toast(`「思考・判断・表現」の問題が足りないため、${r.thinkShort}問を「知識・技能」にしました。`);
     };
   }
 
   // ---------- 2 問題を整える ----------
   const qBody = it => `<p>${br(qText(it))}</p>${figOf(it) ? `<div class="fig">${TM.figHtml(it)}</div>` : ''}` + (it.t === 'choice' ? (it.fix ? `<p class="ok">正解：${KANA[it.ans]}</p>` : `<ul class="o">${it.opts.map((o, i) => `<li class="${i === it.ans ? 'ok' : ''}">${KANA[i]}　${esc(o)}${i === it.ans ? '（正解）' : ''}</li>`).join('')}</ul>`) : `<p class="ok">${it.t === 'essay' ? '解答例' : '正解'}：${br(it.a)}${esc(it.unit || '')}</p>`);
   const tags = q => `<span class="tag t${q.k}">${VIEW[q.k]}</span> <span class="tag">${TYPE[q.t]}</span> <span class="tag">${'★'.repeat(q.d)}</span>`;
+  // 同じ問題を、ほかの形（選択式、語句、記述）に変えるボタンの名前
+  const formName = it => { const q = BANK.find(x => x.id === it.id), f = q && TM.altForm(q); return !f ? '' : it.form ? (q.t === 'choice' ? '選択式に戻す' : '書かせる形に戻す') : { pick: '選択式にする', write: '語句を書かせる', why: '記述にする' }[f]; };
   function vEdit() {
     main.oninput = main.onchange = null;
     const t = T(), y = window.scrollY, tt = TM.totals(t.items), off = tt.all !== t.cfg.total;
     main.innerHTML = `<div class="bar row sp"><div><b>${t.items.length}問</b>　合計 <b class="${off ? 'warn' : ''}">${tt.all}点</b>${off ? `<span class="warn">（満点は${t.cfg.total}点の設定です）</span>` : ''}　<span class="sub">知識・技能${tt.知}点／思考・判断・表現${tt.思}点</span></div>
       <div class="row"><button id="fit">配点を${t.cfg.total}点に合わせる</button><button id="figs">${t.items.some(i => i.fig && !i.need && !i.hide) ? '図をすべて外す' : '図をすべて入れる'}</button><button id="add">問題を選んで足す</button><button id="own">自分で問題を作る</button><button class="pri" id="nx">印刷・フォームへ</button></div></div>` +
       TM.groups(t.items).map(gp => `<h2 class="gh">大問${gp.no}　${esc(gp.name)}</h2>` + gp.list.map((it, i) => `<article class="q" data-q="${it.uid}"><div class="row sp"><div><b>(${i + 1})</b> ${tags(it)}</div></div>${qBody(it)}
-      <div class="act"><label>配点 <input type="number" min="1" max="100" value="${it.pts}" data-pts aria-label="配点"></label><button class="sm" data-a="ans">解答を直す</button><button class="sm" data-a="edit">問題を書き直す</button><button class="sm" data-a="swap">ほかの問題に差し替え</button>${it.fig ? (it.need ? '<span class="sub">図が必要な問題</span>' : `<button class="sm" data-a="fig">${it.hide ? '図を入れる' : '図を外す'}</button>`) : ''}${it.vary ? '<button class="sm" data-a="vary">数値や出題を変える</button>' : ''}<button class="sm" data-a="up" aria-label="上へ"${i ? '' : ' disabled'}>↑</button><button class="sm" data-a="down" aria-label="下へ"${i < gp.list.length - 1 ? '' : ' disabled'}>↓</button><button class="sm" data-a="del">消す</button></div></article>`).join('')).join('');
+      <div class="act"><label>配点 <input type="number" min="1" max="100" value="${it.pts}" data-pts aria-label="配点"></label><button class="sm" data-a="ans">解答を直す</button><button class="sm" data-a="edit">問題を書き直す</button><button class="sm" data-a="swap">ほかの問題に差し替え</button>${it.fig ? (it.need ? '<span class="sub">図が必要な問題</span>' : `<button class="sm" data-a="fig">${it.hide ? '図を入れる' : '図を外す'}</button>`) : ''}${formName(it) ? `<button class="sm" data-a="form">${formName(it)}</button>` : ''}${it.vary ? '<button class="sm" data-a="vary">数値や出題を変える</button>' : ''}<button class="sm" data-a="up" aria-label="上へ"${i ? '' : ' disabled'}>↑</button><button class="sm" data-a="down" aria-label="下へ"${i < gp.list.length - 1 ? '' : ' disabled'}>↓</button><button class="sm" data-a="del">消す</button></div></article>`).join('')).join('');
     window.scrollTo(0, y);
     $('#fit').onclick = () => { TM.setPoints(t.items, Math.max(t.cfg.total, t.items.length)); save(); vEdit(); };
     $('#figs').onclick = () => { const off = t.items.some(i => i.fig && !i.need && !i.hide); t.items.forEach(i => { if (i.fig && !i.need) i.hide = off; }); t.cfg.fig = !off; save(); vEdit(); if (off && t.items.some(i => i.need)) toast('図がないと答えられない問題は、図を残しました。いらないときは「差し替え」てください。'); };
@@ -85,10 +102,15 @@
       const id = b.closest('[data-q]').dataset.q, i = t.items.findIndex(x => x.uid === id), it = t.items[i], a = b.dataset.a;
       const src = BANK.find(q => q.id === it.id), put = n => { n.pts = it.pts; if (n.fig && !n.need && (it.fig ? it.hide : t.cfg.fig === false)) n.hide = true; t.items[i] = n; dropMarks(it.uid); };
       if (a === 'edit') return editDlg(it); if (a === 'ans') return editDlg(it, true);
-      if ((a === 'del' || a === 'swap' || a === 'vary') && t.rows.some(r => r.m[it.uid] != null) && !confirm('この問題の採点の記録も消えます。よいですか？')) return;
+      if ((a === 'del' || a === 'swap' || a === 'vary' || a === 'form') && t.rows.some(r => r.m[it.uid] != null) && !confirm('この問題の採点の記録も消えます。よいですか？')) return;
       if (a === 'fig') it.hide = !it.hide;
       if (a === 'del') { t.items.splice(i, 1); dropMarks(it.uid); if (!t.items.length) { save(); return go('range'); } }
-      if (a === 'vary') { let n, k = 0; do n = TM.make(src, TM.newSeed()); while (n.q + JSON.stringify([n.fig, n.a]) === it.q + JSON.stringify([it.fig, it.a]) && ++k < 30); put(n); }
+      if (a === 'vary') { let n, k = 0; do n = TM.make(src, TM.newSeed(), it.form); while (n.q + JSON.stringify([n.fig, n.a]) === it.q + JSON.stringify([it.fig, it.a]) && ++k < 30); put(n); }
+      if (a === 'form') {
+        const key = x => JSON.stringify([x.q, x.opts, x.a, x.ans, x.ok]);
+        if (key(TM.make(src, it.seed, it.form)) !== key(it) && !confirm('先生が書き直した所は、元の文に戻ります。よいですか？')) return;
+        put(TM.make(src, it.seed, it.form ? undefined : TM.altForm(src)));
+      }
       if (a === 'swap') {
         const used = t.items.map(x => x.id), l = BANK.filter(q => q.u === it.u && !used.includes(q.id) && (t.cfg.fig !== false || !q.need));
         const best = [l.filter(q => q.k === it.k && q.t === it.t), l.filter(q => q.k === it.k), l].find(x => x.length);

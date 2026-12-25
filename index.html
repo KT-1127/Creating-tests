@@ -12,11 +12,13 @@
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>技術科テスト作成 | Open EduTech Lab</title>
-<meta name="description" content="単元と条件を選ぶだけで、図の入った中学校技術科のテストができる無料アプリ。389問から選び、紙でもGoogleフォームでも使えます。">
+<meta name="description" content="単元と条件を選ぶだけで、図の入った中学校技術科のテストができる無料アプリ。500問以上から選び、紙でもGoogleフォームでも使えます。">
 <meta property="og:title" content="技術科テスト作成">
-<meta property="og:description" content="単元と条件を選ぶだけで、図の入った中学校技術科のテストができる無料アプリ。389問から選び、紙でもGoogleフォームでも使えます。">
+<meta property="og:description" content="単元と条件を選ぶだけで、図の入った中学校技術科のテストができる無料アプリ。500問以上から選び、紙でもGoogleフォームでも使えます。">
 <meta property="og:type" content="website">
-<meta property="og:image" content="top2.png">
+<meta property="og:url" content="https://kt-1127.github.io/Creating-tests/">
+<meta property="og:image" content="https://kt-1127.github.io/Creating-tests/top2.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -49,14 +51,14 @@
   <p class="lead">中学校 技術・家庭科の技術分野の先生のためのアプリです。無料で、登録もインストールもいりません。</p>
   <div class="feat">
     <article><div class="im"><img src="img/shots/f1.webp" alt="図の入った問題用紙" loading="lazy"></div><h3>ほぼすべての問題に図があります</h3><p>図は、テスト全体でも1問ずつでも、入れるか入れないかを選べます。</p></article>
-    <article><div class="im"><img src="img/shots/f2.webp" alt="問題を1問ずつ直す画面" loading="lazy"></div><h3>問題も解答も直せます</h3><p>差し替え、書き直し、配点の変更ができます。先生が作った問題も足せます。</p></article>
+    <article><div class="im"><img src="img/shots/f2.webp" alt="問題を1問ずつ直す画面" loading="lazy"></div><h3>問題も解答も直せます</h3><p>差し替え、書き直し、配点の変更ができます。選択式を書かせる形に変えられる問題もあります。先生が作った問題も足せます。</p></article>
     <article><div class="im"><img src="img/shots/f3.webp" alt="チャッピーがGoogleフォームの準備を説明する画面" loading="lazy"></div><h3>紙でもGoogleフォームでも</h3><p>印刷、Word保存、フォーム作成から選べます。フォームの準備は、動く図で1つずつ案内します。</p></article>
   </div>
 </div></section>
 
 <section class="bank" id="questions"><div class="wrap">
   <h2>入っている問題を見る</h2>
-  <p class="lead">4つの技術のすべての単元に問題があり、全部で<span id="total">389</span>問です。計算問題には、数値を変えて使えるものもあります。</p>
+  <p class="lead">4つの技術のすべての単元に問題があり、全部で<span id="total">535</span>問です。計算問題には、数値を変えて使えるものもあります。</p>
   <div class="tabs" id="tabs"></div>
   <div class="qs" id="qs" aria-live="polite"></div>
   <div class="acts"><button type="button" id="more">ほかの問題を見る</button><button type="button" id="ans" aria-pressed="false">答えを見る</button></div>
@@ -66,7 +68,7 @@
 <section id="howto"><div class="wrap">
   <h2>使い方</h2>
   <ol class="steps">
-    <li><div><h3>範囲と条件を選ぶ</h3><p>出題する単元に印をつけ、問題の数、満点、観点の割合、むずかしさを決めます。</p></div><img src="img/shots/range.webp" width="1200" height="800" alt="単元の一覧と、テストの条件を入れる画面" loading="lazy"></li>
+    <li><div><h3>範囲と条件を選ぶ</h3><p>出題する単元に印をつけ、問題の数、満点、観点の割合、むずかしさを決めます。できあがるテストの内訳が、作る前に出ます。</p></div><img src="img/shots/range.webp" width="1200" height="800" alt="単元の一覧と、テストの条件を入れる画面" loading="lazy"></li>
     <li><div><h3>問題を整える</h3><p>できたテストを1問ずつ確かめます。合わない問題は、差し替えるか書き直してください。</p></div><img src="img/shots/edit.webp" width="1200" height="800" alt="問題ごとに、解答を直す、差し替えるなどのボタンが並ぶ画面" loading="lazy"></li>
     <li><div><h3>印刷する、またはフォームにする</h3><p>問題用紙・解答用紙・模範解答をまとめて印刷できます。選択肢の順番を変えたB版も作れます。</p></div><img src="img/shots/out.webp" width="1200" height="800" alt="紙で配るか、Googleフォームで配るかを選ぶ画面" loading="lazy"></li>
     <li><div><h3>採点する</h3><p>紙のテストは、○と×を押していくと、観点別の点数と問題ごとの正答率が出ます。Excelで開ける形で保存できます。</p></div><img src="img/shots/grade.webp" width="1200" height="800" alt="生徒ごとに○と×を入れる採点の表" loading="lazy"></li>
@@ -103,6 +105,7 @@
 <script src="js/figures3.js"></script>
 <script src="js/questions2.js"></script>
 <script src="js/questions3.js"></script>
+<script src="js/questions4.js"></script>
 <script src="js/core.js"></script>
 <script>
 // 問題の見本。アプリと同じ問題データから、短くて図のあるものを3問ずつ出す

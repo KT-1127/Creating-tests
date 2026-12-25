@@ -97,3 +97,6 @@ dialog::backdrop{background:#0b2a2577}
 /* 模範解答を押して直す */
 .tip{margin:12px 0 0;padding:8px 12px;border-radius:8px;background:#fff1d6;font-size:16px}
 .pv [data-it]{cursor:pointer}.pv [data-it]:hover,.pv [data-it]:focus-visible{background:#fff1d6;outline:2px solid #e0a63a}
+
+/* 作る前の内訳 */
+.plan{margin:14px 0;padding:10px 14px;border-radius:8px;background:var(--soft);font-size:16px}.plan p{margin:0}.plan ul{margin:4px 0;padding-left:1.4em}.plan .warn{margin-top:6px}
