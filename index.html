@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TGT2Y7KLF3"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-TGT2Y7KLF3');
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>技術科テスト作成 | Open EduTech Lab</title>
+<meta name="description" content="単元と条件を選ぶだけで、図の入った中学校技術科のテストができる無料アプリ。389問から選び、紙でもGoogleフォームでも使えます。">
+<meta property="og:title" content="技術科テスト作成">
+<meta property="og:description" content="単元と条件を選ぶだけで、図の入った中学校技術科のテストができる無料アプリ。389問から選び、紙でもGoogleフォームでも使えます。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="top2.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/lp.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="#top"><img src="favicon.svg" alt="">技術科テスト作成</a>
+  <a class="txt" href="#features">できること</a><a class="txt" href="#questions">問題を見る</a><a class="txt" href="#howto">使い方</a><a class="txt" href="#know">使う前に</a>
+  <a class="btn main" href="app.html">はじめる</a>
+</div></header>
+
+<div class="hero" id="top"><div class="wrap">
+  <div>
+    <h1>技術科<br>テスト作成</h1>
+    <p>単元と条件を選ぶと、図の入ったテストができます。問題用紙、解答用紙、模範解答がそろい、Googleフォームにもできます。</p>
+    <div class="cta"><a class="btn main big" href="app.html">はじめる</a><a class="btn sub big" href="#questions">問題を見る</a></div>
+    <p class="agree">「はじめる」を押すと、<a href="terms.html">利用規約</a>に同意したものとします。</p>
+  </div>
+  <div class="desk">
+    <img class="p1" src="img/shots/paper.webp" width="1400" height="990" alt="このアプリで作った問題用紙。左右2段に、図の入った問題が並んでいる">
+    <img class="p2" src="img/shots/key.webp" width="800" height="966" alt="模範解答。答えが赤い字で入っている">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" transform="rotate(100 50 50)"/></svg>
+  </div>
+</div></div>
+
+<main>
+<section id="features"><div class="wrap">
+  <h2>選んで、直して、配れます</h2>
+  <p class="lead">中学校 技術・家庭科の技術分野の先生のためのアプリです。無料で、登録もインストールもいりません。</p>
+  <div class="feat">
+    <article><div class="im"><img src="img/shots/f1.webp" alt="図の入った問題用紙" loading="lazy"></div><h3>ほぼすべての問題に図があります</h3><p>図は、テスト全体でも1問ずつでも、入れるか入れないかを選べます。</p></article>
+    <article><div class="im"><img src="img/shots/f2.webp" alt="問題を1問ずつ直す画面" loading="lazy"></div><h3>問題も解答も直せます</h3><p>差し替え、書き直し、配点の変更ができます。先生が作った問題も足せます。</p></article>
+    <article><div class="im"><img src="img/shots/f3.webp" alt="チャッピーがGoogleフォームの準備を説明する画面" loading="lazy"></div><h3>紙でもGoogleフォームでも</h3><p>印刷、Word保存、フォーム作成から選べます。フォームの準備は、動く図で1つずつ案内します。</p></article>
+  </div>
+</div></section>
+
+<section class="bank" id="questions"><div class="wrap">
+  <h2>入っている問題を見る</h2>
+  <p class="lead">4つの技術のすべての単元に問題があり、全部で<span id="total">389</span>問です。計算問題には、数値を変えて使えるものもあります。</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="qs" id="qs" aria-live="polite"></div>
+  <div class="acts"><button type="button" id="more">ほかの問題を見る</button><button type="button" id="ans" aria-pressed="false">答えを見る</button></div>
+  <noscript><p>問題を見るには、ブラウザの JavaScript を有効にしてください。</p></noscript>
+</div></section>
+
+<section id="howto"><div class="wrap">
+  <h2>使い方</h2>
+  <ol class="steps">
+    <li><div><h3>範囲と条件を選ぶ</h3><p>出題する単元に印をつけ、問題の数、満点、観点の割合、むずかしさを決めます。</p></div><img src="img/shots/range.webp" width="1200" height="800" alt="単元の一覧と、テストの条件を入れる画面" loading="lazy"></li>
+    <li><div><h3>問題を整える</h3><p>できたテストを1問ずつ確かめます。合わない問題は、差し替えるか書き直してください。</p></div><img src="img/shots/edit.webp" width="1200" height="800" alt="問題ごとに、解答を直す、差し替えるなどのボタンが並ぶ画面" loading="lazy"></li>
+    <li><div><h3>印刷する、またはフォームにする</h3><p>問題用紙・解答用紙・模範解答をまとめて印刷できます。選択肢の順番を変えたB版も作れます。</p></div><img src="img/shots/out.webp" width="1200" height="800" alt="紙で配るか、Googleフォームで配るかを選ぶ画面" loading="lazy"></li>
+    <li><div><h3>採点する</h3><p>紙のテストは、○と×を押していくと、観点別の点数と問題ごとの正答率が出ます。Excelで開ける形で保存できます。</p></div><img src="img/shots/grade.webp" width="1200" height="800" alt="生徒ごとに○と×を入れる採点の表" loading="lazy"></li>
+  </ol>
+</div></section>
+
+<section class="know" id="know"><div class="wrap">
+  <h2>使う前に知っておいてください</h2>
+  <dl>
+    <div><dt>生成AIは使っていません</dt><dd>用意した問題の中から、単元がかたよらないように選びます。</dd></div>
+    <div><dt>どの教科書でも使えます</dt><dd>単元は内容の名前で並べています。教科書の文章や図は載せていません。授業で扱っていない言葉がないか、配る前に確かめてください。</dd></div>
+    <div><dt>生徒もこの問題を見られます</dt><dd>定期テストでは、数値を変えたり書き直したりして使ってください。</dd></div>
+    <div><dt>記録はブラウザの中に残ります</dt><dd>作ったテスト、氏名、点数は、使ったパソコンのブラウザの中に保存します。フォームを作るときだけ、問題を先生のGoogleアカウントへ送ります。みんなで使うパソコンでは、終わったら採点の記録を消してください。</dd></div>
+    <div><dt>フォーム作成には最初の設定があります</dt><dd>先生のGoogleアカウントで、1回だけ設定します。学校の決まりで、使えないことがあります。そのときは紙で配れます。</dd></div>
+  </dl>
+</div></section>
+</main>
+
+<section class="final"><div class="wrap">
+  <h2>テストを作ってみましょう</h2>
+  <p>Chrome か Edge で使えます。</p>
+  <a class="btn main big" href="app.html">はじめる</a>
+  <p></p><p class="agree">「はじめる」を押すと、<a href="terms.html">利用規約</a>に同意したものとします。</p>
+</div></section>
+<footer>
+  <nav><a href="app.html">テストを作る</a><a href="index.html">説明</a><a href="terms.html">利用規約</a></nav>
+  &copy; TAKANO tools | 技術科テスト作成　·　Open EduTech Lab
+</footer>
+
+<script src="js/figures.js"></script>
+<script src="js/units.js"></script>
+<script src="js/questions.js"></script>
+<script src="js/figures2.js"></script>
+<script src="js/figures3.js"></script>
+<script src="js/questions2.js"></script>
+<script src="js/questions3.js"></script>
+<script src="js/core.js"></script>
+<script>
+// 問題の見本。アプリと同じ問題データから、短くて図のあるものを3問ずつ出す
+(function () {
+  const $ = id => document.getElementById(id), UL = TM.unitList();
+  const good = q => { const m = TM.make(q, 1); return m.fig && !m.fix && m.t !== 'essay' && (m.q + (m.opts || []).join('')).length < 150; };
+  const by = {}; TM_UNITS.forEach(h => { by[h.id] = TM_QUESTIONS.filter(q => q.u[0] === h.id); });
+  let cur = TM_UNITS[0].id, at = {}, show = false;
+  const pool = {}; Object.keys(by).forEach(k => { 
+    const l = TM.rng(20 + +k).shuf(by[k].filter(good)), n = {};                 // となりに同じ単元が並ばないようにする
+    pool[k] = l.map(q => [n[q.u] = (n[q.u] || 0) + 1, q]).sort((a, b) => a[0] - b[0]).map(x => x[1]); at[k] = 0; });
+  $('total').textContent = TM_QUESTIONS.length;
+  $('tabs').innerHTML = TM_UNITS.map(h => `<button type="button" data-h="${h.id}">${h.name}<b>${by[h.id].length}問</b></button>`).join('');
+  function draw() {
+    document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === cur));
+    $('ans').textContent = show ? '答えをかくす' : '答えを見る'; $('ans').setAttribute('aria-pressed', show);
+    const l = pool[cur];
+    $('qs').innerHTML = [0, 1, 2].map(i => TM.make(l[(at[cur] + i) % l.length], 1)).map(it => {
+      const c = it.t === 'choice' ? TM.optsOf(it, 'A') : null;
+      return `<article class="qc"><p class="u">${TM.esc(UL[it.u].name)}</p><p class="t">${TM.br(TM.qText(it))}</p><div class="g">${TM.figHtml(it)}</div>` +
+        (c ? `<ul>${c.opts.map((o, i) => `<li${show && i === c.ans ? ' class="ok"' : ''}>${TM.KANA[i]}　${TM.esc(o)}</li>`).join('')}</ul>` : '') +
+        (show ? `<p class="an">答え：${TM.esc(TM.ansText(it, 'A'))}</p>` : '') + '</article>';
+    }).join('');
+  }
+  $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { cur = b.dataset.h; draw(); } };
+  $('more').onclick = () => { at[cur] = (at[cur] + 3) % pool[cur].length; draw(); };
+  $('ans').onclick = () => { show = !show; draw(); };
+  draw();
+})();
+</script>
+</body>
+</html>
