@@ -27,6 +27,7 @@
 <style>
 /* Open EduTech Lab への案内（このファイルだけで表示が整うように、ここに書く） */
 .nav .btn.lk{color:#fff}
+.hero .cta .btn{padding:15px 24px}
 .hero{padding-bottom:110px}
 .lab{position:relative;z-index:2;display:grid;grid-template-columns:190px minmax(0,1fr);gap:0 34px;align-items:end;width:min(820px,calc(100% - 36px));margin:-64px auto 0;padding:26px 36px 28px 28px;background:#fff;border-radius:22px;box-shadow:0 14px 40px #06312a40;color:var(--ink);text-decoration:none;transition:transform .2s,box-shadow .2s}
 .lab:hover{transform:translateY(-5px);box-shadow:0 22px 50px #06312a55}
@@ -73,7 +74,7 @@ footer .btn{margin-bottom:20px}
   <div>
     <h1>技術科<br>テスト作成</h1>
     <p>単元と条件を選ぶと、図の入ったテストができます。問題用紙、解答用紙、模範解答がそろい、Googleフォームにもできます。</p>
-    <div class="cta"><a class="btn main big" href="app.html">はじめる</a><a class="btn sub big" href="#questions">問題を見る</a></div>
+    <div class="cta"><a class="btn main big" href="app.html">はじめる</a><a class="btn sub big" href="sample.html">サンプル問題</a><a class="btn sub big" href="#questions">問題を見る</a></div>
     <p class="agree">「はじめる」を押すと、<a href="terms.html">利用規約</a>に同意したものとします。</p>
   </div>
   <div class="desk">
@@ -101,7 +102,7 @@ footer .btn{margin-bottom:20px}
 
 <section class="bank" id="questions"><div class="wrap">
   <h2>入っている問題を見る</h2>
-  <p class="lead">4つの技術のすべての単元に問題があり、全部で<span id="total">535</span>問です。計算問題には、数値を変えて使えるものもあります。</p>
+  <p class="lead">4つの技術のすべての単元に問題があり、全部で<span id="total">535</span>問です。すべての問題に解説が付いています。計算問題には、数値を変えて使えるものもあります。</p>
   <div class="tabs" id="tabs"></div>
   <div class="qs" id="qs" aria-live="polite"></div>
   <div class="acts"><button type="button" id="more">ほかの問題を見る</button><button type="button" id="ans" aria-pressed="false">答えを見る</button></div>
@@ -138,7 +139,7 @@ footer .btn{margin-bottom:20px}
 </div></section>
 <footer>
   <a class="btn sub" href="https://kt-1127.github.io/Open-EduTech-Lab/" target="_blank" rel="noopener">ほかの教材を見る：Open EduTech Lab ↗</a>
-  <nav><a href="app.html">テストを作る</a><a href="index.html">説明</a><a href="terms.html">利用規約</a></nav>
+  <nav><a href="app.html">テストを作る</a><a href="sample.html">サンプル問題</a><a href="index.html">説明</a><a href="terms.html">利用規約</a></nav>
   &copy; TAKANO tools | 技術科テスト作成　·　Open EduTech Lab
 </footer>
 
@@ -150,6 +151,7 @@ footer .btn{margin-bottom:20px}
 <script src="js/questions2.js"></script>
 <script src="js/questions3.js"></script>
 <script src="js/questions4.js"></script>
+<script src="js/explain.js"></script>
 <script src="js/core.js"></script>
 <script>
 // 問題の見本。アプリと同じ問題データから、短くて図のあるものを3問ずつ出す

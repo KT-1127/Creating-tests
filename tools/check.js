@@ -1,7 +1,7 @@
 /* 問題データと書き出しの点検。 node tools/check.js */
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
-['figures', 'units', 'questions', 'figures2', 'figures3', 'questions2', 'questions3', 'questions4', 'core'].forEach(f => require('../js/' + f + '.js'));
-const B = TM_QUESTIONS, ul = TM.unitList(); let n = 0;
+['figures', 'units', 'questions', 'figures2', 'figures3', 'questions2', 'questions3', 'questions4', 'explain', 'core'].forEach(f => require('../js/' + f + '.js'));
+const B = TM_QUESTIONS, ul = TM.unitList(); let n = 0, eq = 0;
 assert.equal(new Set(B.map(q => q.id)).size, B.length, 'id重複');
 for (const q of B) {
   assert(ul[q.u], q.id + ' 単元'); assert('知思'.includes(q.k) && [1, 2, 3].includes(q.d) && TM.TYPE[q.t], q.id);
@@ -12,6 +12,10 @@ for (const q of B) {
     assert(it.q && !/undefined|NaN/.test(JSON.stringify(it)), q.id + JSON.stringify(it));
     if (it.fig) { assert(!/undefined|NaN/.test(TM_FIG(it.fig)), q.id + ' 図'); if (!it.need) { it.hide = true; assert(!/(^|[。、\n])図(の|は|で|に)|上の図|下の図/.test(TM.qText(it)), q.id + ' 図なしの文'); assert.equal(TM.figOf(it), null); it.hide = false; } }
     assert(it.fig, q.id + ' 図がない');
+    // 解説：全問にある。選択肢の順番が変わる問題では、記号（ア〜エ）で説明しない
+    assert(it.ex && !/undefined|NaN|null/.test(it.ex), q.id + ' 解説がない'); if (!it.fix) assert(!/(^|[。、（])[ア-エ](は|の|が|を|に)/.test(it.ex), q.id + ' 解説の記号');
+    // 解説の式が正しい（× ÷ ＋ − の式と、＝ の右の数）
+    for (const m of it.ex.matchAll(/([0-9.()（） ×÷＋+−]+[×÷＋+−][0-9.()（） ×÷＋+−]*?) ?[＝=] ?([0-9.]+)/g)) { const v = Function('return ' + m[1].replace(/×/g, '*').replace(/÷/g, '/').replace(/＋/g, '+').replace(/−/g, '-').replace(/（/g, '(').replace(/）/g, ')'))(); eq++; assert(Math.abs(v - m[2]) < 1e-6 * Math.max(1, Math.abs(v)), q.id + ' 解説の式：' + it.ex); }
     if (it.t === 'choice') { for (const v of 'AB') { const o = TM.optsOf(it, v); assert(o.opts.length >= (it.fix ? 2 : 3) && new Set(o.opts).size === o.opts.length && o.opts[o.ans] === it.opts[it.ans], q.id); if (v === 'B' && !it.fix) assert.notEqual(o.ans, it.ans, q.id + ' B版'); } }
     else { assert(it.a, q.id); if (it.t !== 'essay') { assert(it.c.length === 4 && new Set(it.c).size === 4, q.id + it.c); assert.equal(it.c[0], it.a + (it.unit || ''), q.id); } if (it.t === 'calc') assert(it.a.length < 7, q.id + it.a); }
   }
@@ -56,5 +60,5 @@ for (const v of 'AB') {
 // 採点
 const m = {}; r.items.forEach((i, k) => m[i.uid] = i.t === 'essay' ? 1 : k % 2 ? 'o' : 'x'); const sc = TM.scoreRow(r.items, m); assert(sc.done && sc.all === sc.知 + sc.思);
 assert(TM.csv(t, [{ name: '=1+1', m }]).includes("'=1+1"));
-console.log(`OK 問題${B.length}問、ほかの形${JSON.stringify(alt)}、点検した出題パターン${n}通り`, Object.fromEntries(units.map(u => [u, B.filter(q => q.u === u).length])));
+console.log(`OK 問題${B.length}問、ほかの形${JSON.stringify(alt)}、点検した出題パターン${n}通り、解説の式${eq}個`, Object.fromEntries(units.map(u => [u, B.filter(q => q.u === u).length])));
 if (process.argv[2]) for (const k of 'qak') fs.writeFileSync(path.join(process.argv[2], `t_${k}.docx`), TM.docx(t, 'A', k, {}));

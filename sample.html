@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TGT2Y7KLF3"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-TGT2Y7KLF3');
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>サンプル問題 | 技術科テスト作成</title>
+<meta name="description" content="技術科テスト作成アプリで作ったテストの見本。問題用紙、解答用紙、解説付きの模範解答を見られます。">
+<meta property="og:title" content="サンプル問題 | 技術科テスト作成">
+<meta property="og:description" content="技術科テスト作成アプリで作ったテストの見本。問題用紙、解答用紙、解説付きの模範解答を見られます。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kt-1127.github.io/Creating-tests/sample.html">
+<meta property="og:image" content="https://kt-1127.github.io/Creating-tests/top2.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/lp.css">
+<style>
+body{background:#dfe8e5}
+.logo{color:#fff}
+.intro{background:var(--board);color:#fff;padding:34px 0 40px}
+.intro h1{font-size:clamp(30px,4vw,44px);margin:0 0 8px}
+.intro p{margin:0 0 20px;max-width:46em}
+.intro .cta{margin:0}.intro .btn{padding:12px 26px}
+.tabs{position:sticky;top:64px;z-index:5;justify-content:center;margin:0;padding:14px 18px;background:#dfe8e5}
+.tabs button{font-weight:bold}
+.pages{padding:8px 20px 70px}
+.pages section{padding:0}
+.pages h2{max-width:1400px;margin:26px auto 12px;font-size:24px}.js .pages h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pages a{display:block;margin:0 auto 22px;cursor:zoom-in}
+#q a{max-width:1400px}#a a,#k a{max-width:1000px}
+.pages img{width:100%;background:#fff;box-shadow:0 4px 18px #06312a33}
+.tap{text-align:center;margin:0 0 14px;color:var(--sub);font-size:16px}
+.memo{max-width:1000px;margin:0 auto;background:#fff;border-radius:12px;padding:16px 24px}.memo p{margin:0}
+@media (max-width:600px){.tabs{gap:6px;padding:10px 8px;flex-wrap:nowrap}.tabs button{padding:9px 6px;font-size:16px;flex:1 1 auto;text-align:center;word-break:keep-all}.pages{padding:4px 8px 50px}.nav .wrap{gap:12px}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="index.html"><img src="favicon.svg" alt="">技術科テスト作成</a>
+  <a class="txt" href="index.html">説明ページへ戻る</a>
+  <a class="btn main" href="app.html">はじめる</a>
+</div></header>
+<div class="intro"><div class="wrap">
+  <h1>サンプル問題</h1>
+  <p>このアプリの問題で作った、50分・100点満点・20問のテストです。4つの技術から出題しています。用紙は、アプリで印刷したものと同じです。</p>
+  <div class="cta"><a class="btn main" href="sample.pdf" target="_blank" rel="noopener">PDFを開く・印刷する</a><a class="btn sub" href="app.html">自分のテストを作る</a></div>
+</div></div>
+<main>
+<div class="tabs" id="tabs" hidden><button type="button" data-k="q">問題用紙</button><button type="button" data-k="a">解答用紙</button><button type="button" data-k="k">模範解答<wbr>・解説</button></div>
+<div class="pages">
+  <p class="tap">用紙を押すと、大きく表示します。</p>
+  <section id="q"><h2>問題用紙</h2><a href="img/sample/q1.webp" target="_blank" rel="noopener"><img src="img/sample/q1.webp" width="2150" height="1519" alt="問題用紙の1ページ目（文字で読むときは、上のPDFを開いてください）"></a><a href="img/sample/q2.webp" target="_blank" rel="noopener"><img src="img/sample/q2.webp" width="2150" height="1519" alt="問題用紙の2ページ目（文字で読むときは、上のPDFを開いてください）" loading=lazy></a></section>
+  <section id="a"><h2>解答用紙</h2><a href="img/sample/a1.webp" target="_blank" rel="noopener"><img src="img/sample/a1.webp" width="1519" height="2150" alt="解答用紙の1ページ目（文字で読むときは、上のPDFを開いてください）" loading=lazy></a></section>
+  <section id="k"><h2>模範解答・解説</h2><a href="img/sample/k1.webp" target="_blank" rel="noopener"><img src="img/sample/k1.webp" width="1519" height="2150" alt="模範解答と解説の1ページ目（文字で読むときは、上のPDFを開いてください）" loading=lazy></a>
+    <div class="memo"><p>アプリに入っている問題には、すべてこのような解説があります。解説は、アプリの中で書き足したり直したりできます。</p></div></section>
+</div>
+</main>
+<footer>
+  <nav><a href="app.html">テストを作る</a><a href="sample.html">サンプル問題</a><a href="index.html">説明</a><a href="terms.html">利用規約</a></nav>
+  &copy; TAKANO tools | 技術科テスト作成　·　Open EduTech Lab
+</footer>
+<script>
+(function () {
+  // JavaScript が使えないときは、3種類が上から順に並ぶ
+  const B = [...document.querySelectorAll('#tabs button')], ids = ['q', 'a', 'k'];
+  document.documentElement.classList.add('js'); document.getElementById('tabs').hidden = false;
+  function show(k) { ids.forEach(i => { document.getElementById(i).hidden = i !== k; }); B.forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); }
+  B.forEach(b => { b.onclick = () => { show(b.dataset.k); history.replaceState(null, '', '#' + b.dataset.k); const y = document.querySelector('main').offsetTop - 64; if (scrollY > y) scrollTo(0, y); }; });
+  const h = location.hash.slice(1); show(ids.includes(h) ? h : 'q'); if (ids.includes(h)) requestAnimationFrame(() => scrollTo(0, 0));
+})();
+</script>
+</body>
+</html>
